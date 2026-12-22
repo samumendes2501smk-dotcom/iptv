@@ -1,0 +1,166 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IPTV Manager</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#101116;color:white;
+ font-family:Arial,sans-serif;
+}
+header{
+ padding:22px;background:#191a22;
+ border-bottom:1px solid #292a33;
+}
+h1{margin:0;color:#8b75ff}
+main{max-width:1000px;margin:auto;padding:20px}
+input,textarea,button{
+ width:100%;padding:13px;margin:7px 0;
+ border:1px solid #353641;border-radius:8px;
+ background:#20212a;color:white;font-size:15px;
+}
+textarea{min-height:90px}
+button{
+ background:#7457ee;border:0;
+ font-weight:bold;cursor:pointer;
+}
+button:hover{opacity:.85}
+.formulario{
+ background:#191a22;padding:18px;
+ border-radius:12px;margin-bottom:25px;
+}
+h2{font-size:19px}
+#filmes{
+ display:grid;
+ grid-template-columns:repeat(auto-fill,minmax(145px,1fr));
+ gap:15px;
+}
+.card{
+ background:#1c1d25;border-radius:10px;
+ overflow:hidden;
+}
+.card img{
+ width:100%;height:210px;object-fit:cover;
+ background:#30313b;
+}
+.info{padding:11px}
+.info h3{font-size:15px;margin:5px 0}
+.info p{font-size:12px;color:#bbb}
+.excluir{background:#a83e4c}
+small{color:#aaa}
+</style>
+</head>
+<body>
+
+<header>
+<h1>🎬 IPTV MANAGER</h1>
+<small>Seu catálogo de filmes</small>
+</header>
+
+<main>
+<section class="formulario">
+<h2>Adicionar filme</h2>
+
+<input id="titulo" placeholder="Nome do filme">
+<input id="ano" placeholder="Ano de lançamento" type="number">
+<input id="genero" placeholder="Gênero">
+<input id="capa" placeholder="URL da capa">
+<textarea id="sinopse" placeholder="Sinopse"></textarea>
+<input id="video" placeholder="URL do vídeo autorizado (MP4)">
+
+<button onclick="adicionar()">Adicionar ao catálogo</button>
+</section>
+
+<h2>Meu catálogo</h2>
+<input id="busca" placeholder="🔎 Pesquisar filme..."
+oninput="mostrar()">
+
+<div id="filmes"></div>
+</main>
+
+<script>
+let catalogo = JSON.parse(
+ localStorage.getItem("meusFilmes") || "[]"
+);
+
+function salvar(){
+ localStorage.setItem(
+  "meusFilmes",JSON.stringify(catalogo)
+ );
+}
+
+function adicionar(){
+ const titulo=document.getElementById("titulo").value.trim();
+ const ano=document.getElementById("ano").value;
+ const genero=document.getElementById("genero").value;
+ const capa=document.getElementById("capa").value.trim();
+ const sinopse=document.getElementById("sinopse").value;
+ const video=document.getElementById("video").value.trim();
+
+ if(!titulo){
+  alert("Digite o nome do filme!");
+  return;
+ }
+
+ catalogo.push({titulo,ano,genero,capa,sinopse,video});
+ salvar();
+ mostrar();
+
+ document.querySelectorAll(".formulario input, .formulario textarea")
+ .forEach(campo=>campo.value="");
+
+ alert("Filme adicionado!");
+}
+
+function mostrar(){
+ const pesquisa=document.getElementById("busca").value.toLowerCase();
+ const area=document.getElementById("filmes");
+ area.innerHTML="";
+
+ catalogo.forEach((filme,index)=>{
+  if(!filme.titulo.toLowerCase().includes(pesquisa))return;
+
+  const card=document.createElement("article");
+  card.className="card";
+
+  const img=document.createElement("img");
+  img.src=filme.capa || "";
+  img.alt=filme.titulo;
+  img.onerror=()=>img.style.display="none";
+
+  const info=document.createElement("div");
+  info.className="info";
+
+  const nome=document.createElement("h3");
+  nome.textContent=filme.titulo;
+
+  const detalhe=document.createElement("p");
+  detalhe.textContent=[filme.ano,filme.genero].filter(Boolean).join(" • ");
+
+  const resumo=document.createElement("p");
+  resumo.textContent=filme.sinopse;
+
+  const excluir=document.createElement("button");
+  excluir.className="excluir";
+  excluir.textContent="Excluir";
+  excluir.onclick=()=>{
+   if(confirm("Excluir este filme?")){
+    catalogo.splice(index,1);
+    salvar();
+    mostrar();
+   }
+  };
+
+  info.append(nome,detalhe,resumo,excluir);
+  card.append(img,info);
+  area.append(card);
+ });
+}
+
+mostrar();
+</script>
+</body>
+</html>
